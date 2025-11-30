@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mission in Shimane - 伝道活動応援</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif JP"', 'serif'],
+                    },
+                    colors: {
+                        'shimane-bg': '#f9f9f7', // 薄い生成り色
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- OGP Settings -->
+    <meta property="og:title" content="Mission in Shimane">
+    <meta property="og:description" content="新しい土地でも伝道活動 頑張ってください！">
+    <meta property="og:image" content="assets/images/hero.png">
+    <meta property="og:url" content=""> <!-- URLが決まれば設定 -->
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-shimane-bg text-gray-800 font-serif antialiased overflow-x-hidden">
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
+        <div class="max-w-md w-full text-center space-y-8 z-10">
+            <!-- Message -->
+            <div class="writing-vertical-rl text-2xl md:text-3xl leading-loose tracking-widest mx-auto h-[40vh] border-r border-gray-300 pr-8">
+                <p>新しい土地でも</p>
+                <p class="mt-4">伝道活動</p>
+                <p class="mt-4 font-bold">頑張ってください！</p>
+            </div>
+
+            <!-- Hero Image -->
+            <div class="relative w-64 h-64 mx-auto mt-8">
+                <img src="assets/images/hero.png" alt="花束" class="w-full h-full object-contain drop-shadow-xl animate-float" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                <!-- Fallback if image missing -->
+                <div class="hidden absolute inset-0 bg-pink-100 rounded-full items-center justify-center text-pink-400 border-2 border-pink-200 border-dashed">
+                    <span>花束の画像</span>
+                </div>
+            </div>
+
+            <div class="mt-12 animate-bounce text-gray-400 text-sm">
+                <p>Scroll Down</p>
+                <p>↓</p>
+            </div>
+        </div>
+
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-0 left-0 w-32 h-32 bg-pink-50 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-50 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+    </section>
+
+    <!-- Game Section -->
+    <section id="game-section" class="py-12 px-4 bg-white border-t border-gray-100 min-h-screen flex flex-col items-center">
+        <h2 class="text-2xl font-bold mb-6 text-center">Mission: 多くの人を救え！</h2>
+        <p class="text-sm text-gray-500 mb-4 text-center">タップ/クリックで移動して、住人に話しかけよう</p>
+
+        <!-- Game Container -->
+        <div id="game-container" class="relative w-full max-w-[400px] aspect-[2/3] bg-gray-50 rounded-xl shadow-2xl overflow-hidden border-4 border-gray-200">
+            <canvas id="game-canvas" class="w-full h-full touch-none"></canvas>
+            
+            <!-- UI Overlay -->
+            <div id="ui-layer" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-4">
+                <div class="flex justify-between text-lg font-bold text-gray-700 bg-white/80 px-3 py-1 rounded-full shadow-sm backdrop-blur-sm">
+                    <span id="score-display">救った人数: 0</span>
+                    <span id="time-display">残り: 60秒</span>
+                </div>
+                
+                <!-- Mute Button -->
+                <button id="mute-btn" class="pointer-events-auto absolute top-16 right-4 bg-white/80 p-2 rounded-full shadow-sm text-xs">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Start Screen -->
+            <div id="start-screen" class="absolute inset-0 bg-white/90 flex flex-col items-center justify-center z-20">
+                <h3 class="text-xl font-bold mb-4">準備はいいですか？</h3>
+                <p class="text-sm text-gray-600 mb-8 px-8 text-center">制限時間60秒。<br>画面をタップして移動し、<br>住人に触れて伝道しましょう。</p>
+                <button id="start-btn" class="pointer-events-auto bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                    読み込み中...
+                </button>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-30">
+                <h3 class="text-2xl font-bold mb-2 text-pink-600">Time Up!</h3>
+                <p class="text-lg mb-6">結果発表</p>
+                <div class="text-4xl font-bold mb-2" id="final-score">0</div>
+                <p class="text-sm text-gray-500 mb-8">人が真理を知りました！</p>
+                <button id="restart-btn" class="pointer-events-auto bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                    もう一度プレイ
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-gray-400 text-xs bg-gray-50">
+        <p>&copy; 2025 Mission in Shimane Project</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
